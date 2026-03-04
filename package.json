@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && rm -rf /tmp/gh-pages-deploy && cp -r dist /tmp/gh-pages-deploy && cd /tmp/gh-pages-deploy && git init && git add -A && git commit -m 'Deploy' && git branch -M main && git remote add origin git@github.sc-corp.net:Snapchat/snap-ad-mock-generator.git && git push -u origin main:gh-pages --force"
+    "deploy": "npm run build && rm -rf /tmp/gh-pages-deploy && cp -r dist /tmp/gh-pages-deploy && cd /tmp/gh-pages-deploy && git init && git add -A && git commit -m 'Deploy' && git branch -M main && git remote add origin git@github.sc-corp.net:Snapchat/snap-ad-mock-generator.git && git push -u origin main:gh-pages --force",
+    "screenshots": "node screenshot-test.mjs"
   },
   "dependencies": {
     "file-saver": "^2.0.5",

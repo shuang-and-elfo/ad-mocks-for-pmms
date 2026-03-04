@@ -1,0 +1,41 @@
+---
+description: Snap Ad Mock Generator project conventions and architecture
+alwaysApply: true
+---
+
+# Project Overview
+
+Client-side Snap ad mock generator for PMMs. React 18 + Vite 6 + Tailwind + TypeScript. No backend.
+
+# Architecture
+
+- All state is a single `MockConfig` object in `App.tsx`.
+- `InputPanel` owns form controls, calls `onChange(Partial<MockConfig>)`.
+- `PreviewPanel` renders the live preview and export buttons.
+- `MockPreview` routes `config.formatType` to the correct mock component in `src/components/mock/`.
+- Format components compose shared chrome (`StoryChrome`, `SpotlightChrome`) and overlay pieces (`PollSticker`, `EndCard`, etc.).
+
+# Key Conventions
+
+- **Types** live in `src/types.ts`. `MockConfig` is the single source of truth for all inputs.
+- **Format components** go in `src/components/mock/` — one file per format, named `<Format>Mock.tsx`.
+- **Shared UI pieces** (chrome, stickers, cards) also live in `src/components/mock/`.
+- **Quick-fill examples** live in `src/examples/` and export a `get<Name>ExampleConfig()` function returning a full `MockConfig`.
+- **Image paths** must go through `getImageUrl()` from `src/utils/imageUrl.ts` to handle the Vite base path for GitHub Pages deployment.
+- **Export** uses `html-to-image` targeting the `mockRef` div. The `useExport` hook in `src/hooks/` provides `download()` and `copyToClipboard()`.
+
+# Adding a New Ad Format
+
+1. Add the ID to `FormatType` in `types.ts` and any new config fields to `MockConfig` + `DEFAULT_CONFIG`.
+2. Create `src/components/mock/<Format>Mock.tsx`.
+3. Add a case in `MockPreview.tsx`.
+4. Add the button in `InputPanel.tsx` (`FORMAT_OPTIONS` array).
+5. Add grid presets in `constants/gridFormats.ts`.
+
+# Style Guide
+
+- Tailwind utility classes for all styling; no CSS modules.
+- Snap yellow accent: `#FFFC00`.
+- Dark theme: backgrounds `#0a0a0a` (input panel), `#111` (preview panel).
+- Use `React.FC<Props>` for component types.
+- Wrap callbacks in `useCallback` when passed as props.
