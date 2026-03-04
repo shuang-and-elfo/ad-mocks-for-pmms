@@ -1,12 +1,15 @@
 import React from 'react';
 import { MockConfig } from '../../types';
 import { getImageUrl } from '../../utils/imageUrl';
+import StoryChrome from './StoryChrome';
+import SpotlightChrome from './SpotlightChrome';
 import { BrandHeader, StoryProgressBar, STORY_CONTENT_TOP, CTA_BAR_H } from './StoryChrome';
 import { SpotlightBottomNav, SpotlightMoreIcon } from '../icons';
 import AppStoreCard, { RatingPills } from './AppStoreCard';
 
 interface AppInstallMockProps {
   config: MockConfig;
+  storySegment?: number;
 }
 
 const CreativeArea: React.FC<{ image: string | null }> = ({ image }) => (
@@ -111,7 +114,23 @@ const SpotlightAppInstall: React.FC<{ config: MockConfig }> = ({ config }) => (
   </div>
 );
 
-const AppInstallMock: React.FC<AppInstallMockProps> = ({ config }) => {
+const AppInstallMock: React.FC<AppInstallMockProps> = ({ config, storySegment = 0 }) => {
+  if (config.appInstallAttachmentType === 'tappable-card') {
+    const tappableConfig = { ...config, ctaText: config.ctaText || 'Install Now', attachmentType: 'tappable-card' as const };
+    if (config.surface === 'spotlight') {
+      return (
+        <SpotlightChrome config={tappableConfig} showCTA={true}>
+          <CreativeArea image={getImageUrl(config.creativeImage)} />
+        </SpotlightChrome>
+      );
+    }
+    return (
+      <StoryChrome config={tappableConfig} showBottomCard={true} storySegment={storySegment}>
+        <CreativeArea image={getImageUrl(config.creativeImage)} />
+      </StoryChrome>
+    );
+  }
+
   if (config.surface === 'spotlight') {
     return <SpotlightAppInstall config={config} />;
   }

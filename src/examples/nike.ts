@@ -13,8 +13,11 @@ export function getNikeExampleConfig(): MockConfig {
     brandLogo: `${BASE}/logo.png`,
     brandLogoBg: '#000000',
     formatType: 'snap-ad',
+    attachmentType: 'tappable-card',
+    appInstallAttachmentType: 'sku-overlay',
     surface: 'story',
     ctaText: 'Shop Now',
+    showEndCard: false,
     includeIPhoneFrame: true,
     creativeImage: `${BASE}/hero.jpg`,
     url: 'nike.com',
@@ -32,5 +35,10 @@ export function getNikeExampleConfig(): MockConfig {
     appIcon: null,
     appPrice: 'Free',
     appRating: '938k Ratings',
+    pollQuestion: 'Would you rock these? 👟',
+    pollEmoji1: '🔥',
+    pollEmoji2: '🙅',
+    qaQuestion: 'Which drop are you copping? 🛒',
+    qaOptions: ['👟', '🏀', '🧢'],
   };
 }

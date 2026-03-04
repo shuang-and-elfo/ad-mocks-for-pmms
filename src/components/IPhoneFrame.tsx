@@ -81,91 +81,27 @@ const IPhoneFrame: React.FC<IPhoneFrameProps> = ({ children, showFrame, statusBa
   const totalH = SCREEN_H + FRAME_PAD * 2;
 
   return (
-    <div className="relative" style={{ width: totalW, height: totalH }}>
-      {/* Outer bezel with titanium-inspired gradient */}
-      <div
-        className="absolute inset-0"
-        style={{
-          borderRadius: FRAME_RADIUS,
-          background: 'linear-gradient(145deg, #3a3a3c 0%, #1c1c1e 40%, #2c2c2e 60%, #1c1c1e 100%)',
-          boxShadow: [
-            'inset 0 1px 0 rgba(255,255,255,0.08)',
-            'inset 0 -1px 0 rgba(0,0,0,0.3)',
-            '0 0 0 1px rgba(255,255,255,0.06)',
-            '0 2px 8px rgba(0,0,0,0.4)',
-            '0 12px 40px rgba(0,0,0,0.5)',
-            '0 30px 80px rgba(0,0,0,0.35)',
-          ].join(', '),
-        }}
-      />
-
-      {/* Subtle inner edge highlight */}
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          top: 1,
-          left: 1,
-          right: 1,
-          bottom: 1,
-          borderRadius: FRAME_RADIUS - 1,
-          border: '1px solid rgba(255,255,255,0.04)',
-        }}
-      />
-
+    <div
+      className="relative"
+      style={{
+        width: totalW,
+        height: totalH,
+        borderRadius: FRAME_RADIUS,
+        border: '3px solid #3a3a3c',
+        background: '#1c1c1e',
+        overflow: 'hidden',
+      }}
+    >
       {/* Side buttons — left: silent + volume */}
-      <div
-        className="absolute"
-        style={{
-          left: -2,
-          top: 142,
-          width: 3,
-          height: 28,
-          borderRadius: '2px 0 0 2px',
-          background: 'linear-gradient(to bottom, #3a3a3c, #2c2c2e)',
-          boxShadow: '-1px 0 2px rgba(0,0,0,0.3)',
-        }}
-      />
-      <div
-        className="absolute"
-        style={{
-          left: -2,
-          top: 200,
-          width: 3,
-          height: 56,
-          borderRadius: '2px 0 0 2px',
-          background: 'linear-gradient(to bottom, #3a3a3c, #2c2c2e)',
-          boxShadow: '-1px 0 2px rgba(0,0,0,0.3)',
-        }}
-      />
-      <div
-        className="absolute"
-        style={{
-          left: -2,
-          top: 266,
-          width: 3,
-          height: 56,
-          borderRadius: '2px 0 0 2px',
-          background: 'linear-gradient(to bottom, #3a3a3c, #2c2c2e)',
-          boxShadow: '-1px 0 2px rgba(0,0,0,0.3)',
-        }}
-      />
+      <div className="absolute" style={{ left: -3, top: 142, width: 3, height: 28, borderRadius: '2px 0 0 2px', background: '#3a3a3c' }} />
+      <div className="absolute" style={{ left: -3, top: 200, width: 3, height: 56, borderRadius: '2px 0 0 2px', background: '#3a3a3c' }} />
+      <div className="absolute" style={{ left: -3, top: 266, width: 3, height: 56, borderRadius: '2px 0 0 2px', background: '#3a3a3c' }} />
 
       {/* Side button — right: power */}
-      <div
-        className="absolute"
-        style={{
-          right: -2,
-          top: 220,
-          width: 3,
-          height: 76,
-          borderRadius: '0 2px 2px 0',
-          background: 'linear-gradient(to bottom, #3a3a3c, #2c2c2e)',
-          boxShadow: '1px 0 2px rgba(0,0,0,0.3)',
-        }}
-      />
+      <div className="absolute" style={{ right: -3, top: 220, width: 3, height: 76, borderRadius: '0 2px 2px 0', background: '#3a3a3c' }} />
 
       {/* Screen */}
-      <div className="absolute" style={{ top: FRAME_PAD, left: FRAME_PAD }}>
+      <div className="absolute" style={{ top: FRAME_PAD - 3, left: FRAME_PAD - 3 }}>
         {screen}
       </div>
     </div>

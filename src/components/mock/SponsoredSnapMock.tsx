@@ -6,6 +6,7 @@ import SpotlightChrome from './SpotlightChrome';
 
 interface SponsoredSnapMockProps {
   config: MockConfig;
+  storySegment?: number;
 }
 
 const CreativeArea: React.FC<{ image: string | null }> = ({ image }) => (
@@ -27,7 +28,7 @@ const CreativeArea: React.FC<{ image: string | null }> = ({ image }) => (
   </div>
 );
 
-const SponsoredSnapMock: React.FC<SponsoredSnapMockProps> = ({ config }) => {
+const SponsoredSnapMock: React.FC<SponsoredSnapMockProps> = ({ config, storySegment = 0 }) => {
   if (config.surface === 'spotlight') {
     return (
       <SpotlightChrome config={config} showCTA={true}>
@@ -37,7 +38,7 @@ const SponsoredSnapMock: React.FC<SponsoredSnapMockProps> = ({ config }) => {
   }
 
   return (
-    <StoryChrome config={config} showBottomCard={true} showHeartOnCard={false}>
+    <StoryChrome config={config} showBottomCard={true} showHeartOnCard={false} storySegment={storySegment}>
       <CreativeArea image={getImageUrl(config.creativeImage)} />
     </StoryChrome>
   );

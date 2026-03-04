@@ -7,6 +7,7 @@ import ProductCard from './ProductCard';
 
 interface DominoMockProps {
   config: MockConfig;
+  storySegment?: number;
 }
 
 const FALLBACK_TILE = { productName: 'Product Name', price: '$99.99', image: null };
@@ -81,33 +82,6 @@ const ThreeTileLayout: React.FC<{ config: MockConfig; isSpotlight: boolean }> = 
   );
 };
 
-/** V1: original staggered 2x2 with fixed widths and margins */
-const FourTileLayoutV1: React.FC<{ config: MockConfig; isSpotlight: boolean }> = ({ config, isSpotlight }) => {
-  const tiles = config.dominoTiles;
-  return (
-    <TileContainer isSpotlight={isSpotlight}>
-      <div style={{ width: 344, height: 458 }} className="flex">
-        <div className="flex flex-col" style={{ width: 166, marginRight: 12, gap: 12 }}>
-          <div style={{ height: 212 }}>
-            <ProductCard tile={tiles[0]} className="w-full h-full" />
-          </div>
-          <div style={{ height: 212 }}>
-            <ProductCard tile={tiles[2] || FALLBACK_TILE} className="w-full h-full" />
-          </div>
-        </div>
-        <div className="flex flex-col" style={{ width: 166, gap: 12, marginTop: 22 }}>
-          <div style={{ height: 212 }}>
-            <ProductCard tile={tiles[1] || FALLBACK_TILE} className="w-full h-full" />
-          </div>
-          <div style={{ height: 212 }}>
-            <ProductCard tile={tiles[3] || FALLBACK_TILE} className="w-full h-full" />
-          </div>
-        </div>
-      </div>
-    </TileContainer>
-  );
-};
-
 /** V2: flush to edges, 195×238 tile design size, 2px spacing, 16px below header */
 const FOUR_TILE_V2_GAP = 2;
 const FOUR_TILE_V2_TILE_H = 238;
@@ -155,16 +129,12 @@ const TileLayout: React.FC<{ config: MockConfig; isSpotlight: boolean }> = ({ co
     case 1: return <SingleTileLayout config={config} isSpotlight={isSpotlight} />;
     case 3: return <ThreeTileLayout config={config} isSpotlight={isSpotlight} />;
     case 4:
-      return config.dominoFourTileLayout === 'v2' ? (
-        <FourTileLayoutV2 config={config} isSpotlight={isSpotlight} />
-      ) : (
-        <FourTileLayoutV1 config={config} isSpotlight={isSpotlight} />
-      );
+      return <FourTileLayoutV2 config={config} isSpotlight={isSpotlight} />;
     default: return <SingleTileLayout config={config} isSpotlight={isSpotlight} />;
   }
 };
 
-const DominoMock: React.FC<DominoMockProps> = ({ config }) => {
+const DominoMock: React.FC<DominoMockProps> = ({ config, storySegment = 0 }) => {
   const isSpotlight = config.surface === 'spotlight';
 
   const content = (
@@ -183,7 +153,7 @@ const DominoMock: React.FC<DominoMockProps> = ({ config }) => {
   }
 
   return (
-    <StoryChrome config={config} showBottomCard={false}>
+    <StoryChrome config={config} showBottomCard={false} storySegment={storySegment}>
       {content}
     </StoryChrome>
   );

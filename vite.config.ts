@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
-  base: '/snap-ad-mock-generator/', // required for GitHub Pages project site
+export default defineConfig(({ command }) => ({
+  base: command === 'serve' ? '/' : '/pages/Snapchat/snap-ad-mock-generator/',
   plugins: [react()],
-})
+}))

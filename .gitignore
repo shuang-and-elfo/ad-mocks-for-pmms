@@ -29,3 +29,5 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+# Added by Snap Cursor Rules extension
+**/.cursor/rules/remote/

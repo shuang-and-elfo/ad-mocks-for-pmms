@@ -4,7 +4,12 @@ export interface DominoTile {
   image: string | null;
 }
 
-export type FormatType = 'snap-ad' | 'domino' | 'app-install' | 'sponsored-snap';
+export type FormatType = 'snap-ad' | 'domino' | 'app-install' | 'sponsored-snap' | 'sponsored-ar';
+export type PreviewMode = 'single' | 'grid';
+
+export type AttachmentType = 'tappable-card' | 'poll-sticker' | 'qa-sticker' | 'sticker-cta' | 'caption-cta';
+
+export type AppInstallAttachmentType = 'sku-overlay' | 'tappable-card';
 
 export interface MockConfig {
   brandName: string;
@@ -12,14 +17,17 @@ export interface MockConfig {
   brandLogo: string | null;
   brandLogoBg: string;
   formatType: FormatType;
+  attachmentType: AttachmentType;
+  appInstallAttachmentType: AppInstallAttachmentType;
   surface: 'story' | 'spotlight';
   ctaText: string;
+  showEndCard: boolean;
   includeIPhoneFrame: boolean;
   creativeImage: string | null;
   url: string;
   dominoTileCount: 1 | 3 | 4;
-  /** When dominoTileCount === 4: 'v2' = flush edges, 195×238 tiles, 2px gap, 16px below header; 'v1' = original layout */
-  dominoFourTileLayout: 'v1' | 'v2';
+  /** 4-tile domino layout (v2 only) */
+  dominoFourTileLayout: 'v2';
   dominoTiles: DominoTile[];
   dominoBackground: string | null;
   appName: string;
@@ -27,6 +35,18 @@ export interface MockConfig {
   appIcon: string | null;
   appPrice: string;
   appRating: string;
+  pollQuestion: string;
+  pollEmoji1: string;
+  pollEmoji2: string;
+  qaQuestion: string;
+  qaOptions: string[];
+}
+
+export interface GridPreset {
+  id: string;
+  label: string;
+  formatType: FormatType;
+  overrides?: Partial<MockConfig>;
 }
 
 export const DEFAULT_CONFIG: MockConfig = {
@@ -35,8 +55,11 @@ export const DEFAULT_CONFIG: MockConfig = {
   brandLogo: null,
   brandLogoBg: '#9ca3af',
   formatType: 'snap-ad',
+  attachmentType: 'tappable-card',
+  appInstallAttachmentType: 'sku-overlay',
   surface: 'story',
   ctaText: 'Shop Now',
+  showEndCard: false,
   includeIPhoneFrame: true,
   creativeImage: null,
   url: 'example.com',
@@ -51,4 +74,9 @@ export const DEFAULT_CONFIG: MockConfig = {
   appIcon: null,
   appPrice: 'Free',
   appRating: '938k Ratings',
+  pollQuestion: 'Yes or No?',
+  pollEmoji1: '👍',
+  pollEmoji2: '👎',
+  qaQuestion: 'Yes or No?',
+  qaOptions: ['👍', '👎', '🤷'],
 };

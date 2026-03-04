@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { MockConfig, DominoTile, FormatType, DEFAULT_CONFIG } from '../types';
+import { MockConfig, DominoTile, FormatType, AttachmentType, AppInstallAttachmentType, DEFAULT_CONFIG } from '../types';
 import { getNikeExampleConfig } from '../examples/nike';
 import { getLouisVuittonExampleConfig } from '../examples/louisVuitton';
 import { getImageUrl } from '../utils/imageUrl';
@@ -85,8 +85,29 @@ const QUICK_FILL_EXAMPLES: { key: string; name: string; logo: string; getConfig:
   { key: 'louis-vuitton', name: 'Louis Vuitton', logo: '/examples/louis-vuitton/logo.png', getConfig: getLouisVuittonExampleConfig },
 ];
 
-const needsCreative = (f: FormatType) => f === 'snap-ad' || f === 'app-install' || f === 'sponsored-snap';
-const needsCTA = (f: FormatType) => f !== 'app-install';
+const ATTACHMENT_OPTIONS: { id: AttachmentType; label: string }[] = [
+  { id: 'tappable-card', label: 'Tappable Card' },
+  { id: 'poll-sticker', label: 'Poll Sticker' },
+  { id: 'qa-sticker', label: 'Q&A Sticker' },
+  { id: 'sticker-cta', label: 'Sticker CTA' },
+  { id: 'caption-cta', label: 'Caption CTA' },
+];
+
+const DOMINO_ATTACHMENT_OPTIONS: { id: AttachmentType; label: string }[] = [
+  { id: 'tappable-card', label: 'Tappable Card' },
+  { id: 'sticker-cta', label: 'Sticker CTA' },
+  { id: 'caption-cta', label: 'Caption CTA' },
+];
+
+const APP_INSTALL_ATTACHMENT_OPTIONS: { id: AppInstallAttachmentType; label: string }[] = [
+  { id: 'sku-overlay', label: 'SKU Overlay' },
+  { id: 'tappable-card', label: 'Tappable Card' },
+];
+
+const needsCreative = (f: FormatType) => f === 'snap-ad' || f === 'app-install' || f === 'sponsored-snap' || f === 'sponsored-ar';
+const needsCTA = (config: MockConfig) =>
+  config.formatType !== 'app-install' ||
+  config.appInstallAttachmentType === 'tappable-card';
 
 const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample, activeQuickFill = null }) => {
   const updateTile = useCallback(
@@ -124,7 +145,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
       {onLoadExample && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-gray-300">Quick fill</h2>
+            <h2 className="text-sm font-semibold text-gray-300">Quick brand presets</h2>
             <button
               type="button"
               onClick={() => onLoadExample(DEFAULT_CONFIG)}
@@ -151,7 +172,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
                     : 'border-transparent bg-white/10 text-white/90 hover:bg-white/20'
                 }`}
               >
-                <img src={getImageUrl(logo)} alt="" className="w-5 h-5 rounded-full object-contain flex-shrink-0" />
+                <img src={getImageUrl(logo) ?? undefined} alt="" className="w-5 h-5 rounded-full object-contain flex-shrink-0" />
                 <span>{name}</span>
               </button>
             ))}
@@ -187,11 +208,19 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
               <button
                 key={id}
                 onClick={() => {
-                  if (id === 'sponsored-snap' && config.surface === 'spotlight') {
-                    onChange({ formatType: id, surface: 'story' });
-                  } else {
-                    onChange({ formatType: id });
+                  const update: Partial<MockConfig> = { formatType: id };
+                  if ((id === 'sponsored-snap' || id === 'sponsored-ar') && config.surface === 'spotlight') {
+                    update.surface = 'story';
                   }
+                  if (id === 'domino') {
+                    const valid = DOMINO_ATTACHMENT_OPTIONS.map((o) => o.id);
+                    if (!valid.includes(config.attachmentType as any)) {
+                      update.attachmentType = 'tappable-card';
+                    }
+                  } else if (id !== 'app-install') {
+                    // snap-ad, sponsored-snap, sponsored-ar: all attachment options valid, no reset needed
+                  }
+                  onChange(update);
                 }}
                 className={`py-2 rounded-full text-sm font-medium transition-colors border ${
                   config.formatType === id
@@ -205,9 +234,85 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
           </div>
         </div>
 
-        {needsCTA(config.formatType) && (
+        <label className="flex items-center gap-2 cursor-pointer group">
+          <input
+            type="checkbox"
+            checked={config.showEndCard}
+            onChange={(e) => onChange({ showEndCard: e.target.checked })}
+            className="w-4 h-4 rounded border-white/20 bg-white/5 text-[#FFFC00] focus:ring-[#FFFC00]/50 focus:ring-offset-0 accent-[#FFFC00]"
+          />
+          <span className="text-sm text-white/80 group-hover:text-white transition-colors">
+            Add an End Card
+          </span>
+        </label>
+
+        {config.formatType === 'app-install' ? (
+          <div>
+            <label className="block text-xs font-medium text-gray-400 mb-1">Attachment Type</label>
+            <select
+              value={config.appInstallAttachmentType}
+              onChange={(e) => onChange({ appInstallAttachmentType: e.target.value as AppInstallAttachmentType })}
+              className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFFC00]/50 transition-colors appearance-none cursor-pointer"
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
+            >
+              {APP_INSTALL_ATTACHMENT_OPTIONS.map(({ id, label }) => (
+                <option key={id} value={id} className="bg-[#1a1a1a] text-white">
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : config.formatType === 'sponsored-ar' ? null : (
+          <div>
+            <label className="block text-xs font-medium text-gray-400 mb-1">Attachment Type</label>
+            <select
+              value={config.attachmentType}
+              onChange={(e) => onChange({ attachmentType: e.target.value as AttachmentType })}
+              className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFFC00]/50 transition-colors appearance-none cursor-pointer"
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
+            >
+              {(config.formatType === 'domino' ? DOMINO_ATTACHMENT_OPTIONS : ATTACHMENT_OPTIONS).map(({ id, label }) => (
+                <option key={id} value={id} className="bg-[#1a1a1a] text-white">
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Poll Sticker options */}
+        {config.formatType !== 'app-install' && config.formatType !== 'sponsored-ar' && config.attachmentType === 'poll-sticker' && (
+          <div className="space-y-3 pl-3 border-l-2 border-white/10">
+            <TextInput label="Poll Question" value={config.pollQuestion} onChange={(v) => onChange({ pollQuestion: v })} />
+            <div className="grid grid-cols-2 gap-2">
+              <TextInput label="Emoji 1" value={config.pollEmoji1} onChange={(v) => onChange({ pollEmoji1: v })} />
+              <TextInput label="Emoji 2" value={config.pollEmoji2} onChange={(v) => onChange({ pollEmoji2: v })} />
+            </div>
+          </div>
+        )}
+
+        {/* Q&A Sticker options */}
+        {config.formatType !== 'app-install' && config.formatType !== 'sponsored-ar' && config.attachmentType === 'qa-sticker' && (
+          <div className="space-y-3 pl-3 border-l-2 border-white/10">
+            <TextInput label="Question" value={config.qaQuestion} onChange={(v) => onChange({ qaQuestion: v })} />
+            {config.qaOptions.map((opt, i) => (
+              <TextInput
+                key={i}
+                label={`Option ${i + 1}`}
+                value={opt}
+                onChange={(v) => {
+                  const newOpts = [...config.qaOptions];
+                  newOpts[i] = v;
+                  onChange({ qaOptions: newOpts });
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        {needsCTA(config) && (
           <TextInput
-            label="CTA Text"
+            label="Bottom CTA Text"
             value={config.ctaText}
             onChange={(v) => onChange({ ctaText: v })}
             placeholder={activeQuickFill ? 'Shop Now' : undefined}
@@ -230,7 +335,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
         {/* Format-specific sections */}
         <div className="mt-4 space-y-3">
           {/* Snap Ad / Sponsored Snap: URL */}
-          {(config.formatType === 'snap-ad' || config.formatType === 'sponsored-snap') && (
+          {(config.formatType === 'snap-ad' || config.formatType === 'sponsored-snap' || config.formatType === 'sponsored-ar') && (
             <div className="space-y-3">
               <TextInput
                 label="Destination URL"
@@ -243,19 +348,26 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
 
           {/* App Install: app info */}
           {config.formatType === 'app-install' && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-gray-300">App Info</h2>
-              <FileUpload
-                label="App Icon"
-                value={config.appIcon}
-                onUpload={(v) => onChange({ appIcon: v })}
-                onClear={() => onChange({ appIcon: null })}
-              />
-              <TextInput label="App Name" value={config.appName} onChange={(v) => onChange({ appName: v })} />
-              <TextInput label="App Subtitle" value={config.appSubtitle} onChange={(v) => onChange({ appSubtitle: v })} />
-              <TextInput label="Price Label" value={config.appPrice} onChange={(v) => onChange({ appPrice: v })} placeholder={activeQuickFill ? 'Free' : undefined} />
-              <TextInput label="Ratings" value={config.appRating} onChange={(v) => onChange({ appRating: v })} placeholder={activeQuickFill ? '938k Ratings' : undefined} />
-            </div>
+            <details className="group">
+              <summary className="text-sm font-semibold text-gray-300 cursor-pointer list-none flex items-center gap-1.5 select-none">
+                <svg className="w-3 h-3 text-gray-400 transition-transform group-open:rotate-90" viewBox="0 0 12 12" fill="none">
+                  <path d="M4.5 2.5l4 3.5-4 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                App Info
+              </summary>
+              <div className="space-y-3 mt-3">
+                <FileUpload
+                  label="App Icon"
+                  value={config.appIcon}
+                  onUpload={(v) => onChange({ appIcon: v })}
+                  onClear={() => onChange({ appIcon: null })}
+                />
+                <TextInput label="App Name" value={config.appName} onChange={(v) => onChange({ appName: v })} />
+                <TextInput label="App Subtitle" value={config.appSubtitle} onChange={(v) => onChange({ appSubtitle: v })} />
+                <TextInput label="Price Label" value={config.appPrice} onChange={(v) => onChange({ appPrice: v })} placeholder={activeQuickFill ? 'Free' : undefined} />
+                <TextInput label="Ratings" value={config.appRating} onChange={(v) => onChange({ appRating: v })} placeholder={activeQuickFill ? '938k Ratings' : undefined} />
+              </div>
+            </details>
           )}
 
           {/* Domino: tiles + background */}
@@ -281,27 +393,6 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
                   ))}
                 </div>
               </div>
-
-              {config.dominoTileCount === 4 && (
-                <div>
-                  <label className="block text-xs font-medium text-gray-400 mb-1">4-Tile Layout</label>
-                  <div className="flex gap-2">
-                    {(['v2', 'v1'] as const).map((layout) => (
-                      <button
-                        key={layout}
-                        onClick={() => onChange({ dominoFourTileLayout: layout })}
-                        className={`flex-1 py-2 rounded-full text-sm font-medium transition-colors border ${
-                          config.dominoFourTileLayout === layout
-                            ? 'border-[#FFFC00]/80 bg-transparent text-white'
-                            : 'border-transparent bg-white/5 text-white/60 hover:bg-white/10'
-                        }`}
-                      >
-                        {layout === 'v2' ? 'V2' : 'V1'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <FileUpload
                 label="Background Image"
@@ -338,7 +429,7 @@ const InputPanel: React.FC<InputPanelProps> = ({ config, onChange, onLoadExample
 
       <div className="h-px bg-white/10 mt-6" />
       <p className="text-xs text-gray-500 mt-3">
-        Built with Cursor by Shuang Li. Feedback welcome.
+        Crafted with Cursor by Shuang Li. Please reach out with any feedback.
       </p>
     </div>
   );
